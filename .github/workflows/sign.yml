@@ -1,0 +1,87 @@
+name: sign-nuget-azure-keyvault
+
+on:
+  workflow_call:
+    inputs:
+      artifact-path:
+        description: Directory containing .nupkg files
+        required: true
+        type: string
+      package-glob:
+        description: Glob for packages to sign
+        required: false
+        default: "*.nupkg"
+        type: string
+      publisher-name:
+        description: Package signing publisher name
+        required: true
+        type: string
+      description:
+        description: Description
+        required: true
+        type: string
+      description-url:
+        description: Description URL
+        required: true
+        type: string
+      azure-key-vault-url:
+        description: Azure Key Vault URL
+        required: true
+        type: string
+      azure-key-vault-certificate:
+        description: Certificate name in Azure Key Vault
+        required: true
+        type: string
+      dotnet-version:
+        description: .NET SDK version
+        required: false
+        default: "10.0.x"
+        type: string
+
+    secrets:
+      azure-client-id:
+        required: true
+      azure-tenant-id:
+        required: true
+      azure-subscription-id:
+        required: true
+
+jobs:
+  sign:
+    runs-on: windows-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+
+      - name: Azure login with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.azure-client-id }}
+          tenant-id: ${{ secrets.azure-tenant-id }}
+          subscription-id: ${{ secrets.azure-subscription-id }}
+
+      - name: Install dotnet/sign
+        shell: pwsh
+        run: dotnet tool install --global sign --prerelease
+
+      - name: Sign NuGet packages
+        shell: pwsh
+        run: |
+          sign code azure-key-vault `
+            "${{ inputs.package-glob }}" `
+            --base-directory "${{ inputs.artifact-path }}" `
+            --publisher-name "${{ inputs.publisher-name }}" `
+            --description "${{ inputs.description }}" `
+            --description-url "${{ inputs.description-url }}" `
+            --azure-key-vault-url "${{ inputs.azure-key-vault-url }}" `
+            --azure-key-vault-certificate "${{ inputs.azure-key-vault-certificate }}"
