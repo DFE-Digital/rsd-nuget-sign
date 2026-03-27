@@ -95,3 +95,9 @@ jobs:
             --description-url "${{ inputs.description-url }}" `
             --azure-key-vault-url "${{ inputs.azure-key-vault-url }}" `
             --azure-key-vault-certificate "${{ inputs.azure-key-vault-certificate }}"
+
+      - name: Upload signed package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}-signed
+          path: ${{ inputs.artifact-path }}/*.nupkg
