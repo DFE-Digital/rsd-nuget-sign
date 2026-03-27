@@ -53,7 +53,7 @@ jobs:
           path: ./artifacts/*.nupkg
 
   sign:
-    uses: DFE-Digital/rsd-nuget-sign/.github/workflows/sign@v1
+    uses: DFE-Digital/rsd-nuget-sign/.github/workflows/sign@v1.2.1
     with:
       artifact-name: nuget-packages
       artifact-path: ./artifacts
@@ -68,18 +68,34 @@ jobs:
       azure-tenant-id: ${{ secrets.SIGNING_AZURE_TENANT_ID }}
       azure-subscription-id: ${{ secrets.SIGNING_AZURE_SUBSCRIPTION_ID }}
 
-  publish:
+publish:
     needs: sign
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: signed-packages
-          path: ./artifacts
+      - name: Validate NuGet API key
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "The NUGET_API_KEY secret is required to publish this package."
+            exit 1
+          fi
 
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
-      - run: dotnet nuget push "artifacts\*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuget-package-signed
+          path: ./artifacts
+
+      - name: Push package to NuGet
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push "./artifacts/*.nupkg" \
+               --api-key "$NUGET_API_KEY" \
+               --source https://api.nuget.org/v3/index.json \
+               --skip-duplicate
 ```
