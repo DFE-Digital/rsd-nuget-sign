@@ -3,6 +3,10 @@ name: sign-nuget-azure-keyvault
 on:
   workflow_call:
     inputs:
+      artifact-name:
+        description: Name of the uploaded artifact
+        required: true
+        type: string
       artifact-path:
         description: Directory containing .nupkg files
         required: true
@@ -73,6 +77,12 @@ jobs:
       - name: Install dotnet/sign
         shell: pwsh
         run: dotnet tool install --global sign --prerelease
+
+      - name: Download package artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.artifact-path }}
 
       - name: Sign NuGet packages
         shell: pwsh
