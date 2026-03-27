@@ -53,20 +53,20 @@ jobs:
           path: ./artifacts/*.nupkg
 
   sign:
-    uses: DFE-Digital/rsd-nuget-sign/.github/workflows/sign@v1.2.1
+    uses: DFE-Digital/rsd-nuget-sign/.github/workflows/sign@v1.3.0
     with:
       artifact-name: nuget-packages
       artifact-path: ./artifacts
       package-glob: "*.nupkg"
-      publisher-name: ${{ secrets.SIGNING_PUBLISHER_NAME }}
-      description: ${{ secrets.SIGNING_DESCRIPTION }}
-      description-url: ${{ secrets.SIGNING_DESCRIPTION_URL }}
-      azure-key-vault-url: ${{ secrets.SIGNING_AZURE_KEY_VAULT_URL }}
-      azure-key-vault-certificate: ${{ secrets.SIGNING_AZURE_KEY_VAULT_CERTIFICATE_NAME }}
+      publisher-name: Publisher
+      description: Package description
+      description-url: https://github.com/my-org/my-repo
     secrets:
       azure-client-id: ${{ secrets.SIGNING_AZURE_CLIENT_ID }}
       azure-tenant-id: ${{ secrets.SIGNING_AZURE_TENANT_ID }}
       azure-subscription-id: ${{ secrets.SIGNING_AZURE_SUBSCRIPTION_ID }}
+      azure-key-vault-url: ${{ secrets.SIGNING_AZURE_KEY_VAULT_URL }}
+      azure-key-vault-certificate: ${{ secrets.SIGNING_AZURE_KEY_VAULT_CERTIFICATE_NAME }}
 
 publish:
     needs: sign
