@@ -44,11 +44,9 @@ on:
       azure-key-vault-url:
         description: Azure Key Vault URL
         required: true
-        type: string
       azure-key-vault-certificate:
         description: Certificate name in Azure Key Vault
         required: true
-        type: string
 
 jobs:
   sign:
