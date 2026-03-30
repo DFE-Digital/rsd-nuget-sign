@@ -3,6 +3,11 @@ name: sign-nuget-azure-keyvault
 on:
   workflow_call:
     inputs:
+      environment:
+        description: GitHub environment to run the signing job in
+        required: false
+        type: string
+        default: development
       artifact-name:
         description: Name of the uploaded artifact
         required: true
@@ -51,6 +56,7 @@ on:
 jobs:
   sign:
     runs-on: windows-latest
+    environment: ${{ inputs.environment }}
 
     permissions:
       contents: read
